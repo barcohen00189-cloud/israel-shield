@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Israel Shield</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0;
+    }
+    .phone {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(0,0,0,0.12);
+    }
+    .header {
+      background: #1a1a2e;
+      padding: 52px 20px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-name { color: #fff; font-size: 20px; font-weight: 600; }
+    .app-tagline { color: rgba(255,255,255,0.5); font-size: 12px; }
+    .nav-tabs {
+      background: #1a1a2e;
+      display: flex;
+      padding: 0 16px 14px;
+      gap: 8px;
+    }
+    .nav-tab {
+      flex: 1;
+      padding: 8px 0;
+      border-radius: 10px;
+      border: none;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(255,255,255,0.08);
+      color: rgba(255,255,255,0.45);
+      transition: all 0.2s;
+    }
+    .nav-tab.active { background: #3066BE; color: #fff; }
+    .content { flex: 1; padding: 16px; background: #f7f8fa; overflow-y: auto; }
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: #888;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 10px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid #eee;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    textarea {
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 14px;
+      color: #1a1a2e;
+      resize: none;
+      outline: none;
+      line-height: 1.5;
+    }
+    textarea::placeholder { color: #bbb; }
+    .upload-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 12px 14px;
+      background: #fff;
+      border: 1.5px dashed #ddd;
+      border-radius: 14px;
+      color: #888;
+      font-size: 13px;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .upload-btn:hover { border-color: #3066BE; color: #3066BE; }
+    .analyze-btn {
+      width: 100%;
+      padding: 15px;
+      background: #1a1a2e;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .analyze-btn:hover { background: #2a2a4e; }
+    .analyze-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .result-card { display: none; }
+    .result-card.visible { display: block; }
+    .verdict-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+    .verdict-badge {
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .verdict-FAKE { background: #FFEBEB; color: #CC0000; }
+    .verdict-MISLEADING { background: #FFF4E0; color: #B35A00; }
+    .verdict-TRUE { background: #E8F5E9; color: #2E7D32; }
+    .result-section { margin-bottom: 14px; }
+    .result-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #999;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .result-text { font-size: 14px; color: #1a1a2e; line-height: 1.6; }
+    .response-box {
+      background: #EEF4FF;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #1a4a9e;
+      line-height: 1.6;
+      font-style: italic;
+      margin-bottom: 14px;
+    }
+    .action-row { display: flex; gap: 8px; }
+    .action-btn {
+      flex: 1;
+      padding: 10px 8px;
+      border-radius: 12px;
+      border: 1px solid #e0e0e0;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      color: #333;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .action-btn:hover { background: #f5f5f5; }
+    .action-btn.primary { background: #3066BE; color: #fff; border-color: #3066BE; }
+    .action-btn.primary:hover { background: #2555a8; }
+    .loading {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 7px;
+      padding: 24px;
+    }
+    .loading.visible { display: flex; }
+    .dot {
+      width: 8px; height: 8px;
+      background: #3066BE;
+      border-radius: 50%;
+      animation: bounce 1.2s ease-in-out infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-9px)} }
+    .alert-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid #eee;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      gap: 12px;
+    }
+    .alert-icon {
+      width: 38px; height: 38px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-size: 18px;
+    }
+    .alert-icon.red { background: #FFEBEB; }
+    .alert-icon.amber { background: #FFF4E0; }
+    .alert-title { font-size: 13px; font-weight: 600; color: #1a1a2e; margin-bottom: 3px; }
+    .alert-sub { font-size: 12px; color: #888; line-height: 1.4; }
+    .alert-action {
+      margin-top: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #3066BE;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid #eee;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat-num { font-size: 26px; font-weight: 700; color: #1a1a2e; }
+    .stat-label { font-size: 11px; color: #888; margin-top: 3px; }
+    .progress-bar {
+      height: 7px;
+      background: #eee;
+      border-radius: 4px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+    .progress-fill { height: 100%; background: #3066BE; border-radius: 4px; }
+    .country-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      font-size: 13px;
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .country-row:last-child { border-bottom: none; }
+    .img-preview {
+      margin-top: 10px;
+      display: none;
+      position: relative;
+    }
+    .img-preview img {
+      width: 100%;
+      border-radius: 10px;
+      max-height: 130px;
+      object-fit: cover;
+    }
+    .remove-img {
+      position: absolute; top: 6px; right: 6px;
+      width: 24px; height: 24px;
+      background: rgba(0,0,0,0.55);
+      border-radius: 50%;
+      border: none;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1a1a2e;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 24px;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      z-index: 9999;
+      white-space: nowrap;
+    }
+    .toast.show { opacity: 1; }
+    .api-banner {
+      background: #FFF4E0;
+      border: 1px solid #FFD580;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #7A4F00;
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .api-banner strong { display: block; margin-bottom: 4px; }
+    @media (min-width: 421px) {
+      body { align-items: center; min-height: 100vh; padding: 20px; }
+      .phone { min-height: 750px; border-radius: 36px; }
+      .header { padding-top: 20px; border-radius: 36px 36px 0 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="phone">
+  <div class="header">
+    <span style="font-size:26px">🛡️</span>
+    <div>
+      <div class="app-name">Israel Shield</div>
+      <div class="app-tagline">Every citizen an ambassador</div>
+    </div>
+  </div>
+
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchTab('analyze')">Analyze</button>
+    <button class="nav-tab" onclick="switchTab('alerts')">Alerts</button>
+    <button class="nav-tab" onclick="switchTab('impact')">Impact</button>
+  </div>
+
+  <div class="content">
+
+    <!-- ANALYZE TAB -->
+    <div id="tab-analyze">
+      <div id="api-warning" class="api-banner" style="display:none">
+        <strong>⚠️ API Key missing</strong>
+        Open the file in a text editor and replace YOUR_GEMINI_API_KEY_HERE with your key.
+      </div>
+
+      <div class="section-label">Paste text or upload screenshot</div>
+
+      <div class="card">
+        <textarea id="post-input" rows="5" placeholder="Paste a suspicious post, article headline, or claim about Israel here..."></textarea>
+        <div class="img-preview" id="img-preview">
+          <img id="preview-img" src="" alt="Screenshot preview" />
+          <button class="remove-img" onclick="removeImage()">✕</button>
+        </div>
+      </div>
+
+      <label class="upload-btn" for="img-upload">
+        📷 Upload screenshot
+        <input type="file" id="img-upload" accept="image/*" style="display:none" onchange="handleImage(event)" />
+      </label>
+
+      <button class="analyze-btn" id="analyze-btn" onclick="analyze()">
+        🔍 Analyze with AI
+      </button>
+
+      <div class="loading" id="loading">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+
+      <div class="card result-card" id="result-card">
+        <div class="verdict-row">
+          <span style="font-size:22px" id="verdict-icon">🔍</span>
+          <span class="verdict-badge" id="verdict-badge"></span>
+          <span style="font-size:12px;color:#999" id="confidence-text"></span>
+        </div>
+        <div class="result-section">
+          <div class="result-title">What's wrong</div>
+          <div class="result-text" id="result-analysis"></div>
+        </div>
+        <div class="result-section">
+          <div class="result-title">Suggested response to share</div>
+          <div class="response-box" id="result-response"></div>
+        </div>
+        <div class="action-row">
+          <button class="action-btn" onclick="copyResponse()">📋 Copy</button>
+          <button class="action-btn" onclick="showToast('Reported to community!')">🚩 Report</button>
+          <button class="action-btn primary" onclick="showToast('Email template ready!')">✉️ Email</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALERTS TAB -->
+    <div id="tab-alerts" style="display:none">
+      <div class="section-label">Active — act now</div>
+
+      <div class="alert-card">
+        <div class="alert-icon red">🏛️</div>
+        <div style="flex:1">
+          <div class="alert-title">Anti-Israel protest — Columbia University</div>
+          <div class="alert-sub">Scheduled tomorrow. 847 users already emailed the president.</div>
+          <button class="alert-action" onclick="showToast('Email template opened!')">✉️ Email the president →</button>
+        </div>
+      </div>
+
+      <div class="alert-card">
+        <div class="alert-icon red">📈</div>
+        <div style="flex:1">
+          <div class="alert-title">Viral fake claim — hospital airstrike</div>
+          <div class="alert-sub">2.3M impressions on X. Misleading context — no evidence found.</div>
+          <button class="alert-action" onclick="showToast('Counter-response copied!')">💬 Copy counter-response →</button>
+        </div>
+      </div>
+
+      <div class="alert-card">
+        <div class="alert-icon amber">🌍</div>
+        <div style="flex:1">
+          <div class="alert-title">UN vote — resolution 2847</div>
+          <div class="alert-sub">Vote in 3 days. Email your country's representative now.</div>
+          <button class="alert-action" onclick="showToast('Email template opened!')">✉️ Email your representative →</button>
+        </div>
+      </div>
+
+      <div class="card" style="font-size:13px;color:#555;line-height:2;">
+        <div>✉️ <strong style="color:#1a1a2e">12,440</strong> emails sent to universities this week</div>
+        <div>🛡️ <strong style="color:#1a1a2e">3,812</strong> fake posts analyzed & countered</div>
+        <div>🌍 <strong style="color:#1a1a2e">94 countries</strong> represented in our community</div>
+      </div>
+    </div>
+
+    <!-- IMPACT TAB -->
+    <div id="tab-impact" style="display:none">
+      <div class="section-label">Your impact</div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num">23</div><div class="stat-label">Posts analyzed</div></div>
+        <div class="stat-card"><div class="stat-num">17</div><div class="stat-label">Emails sent</div></div>
+        <div class="stat-card"><div class="stat-num">8.4k</div><div class="stat-label">People reached</div></div>
+        <div class="stat-card"><div class="stat-num">🥇</div><div class="stat-label">Top advocate</div></div>
+      </div>
+
+      <div class="section-label">Global community</div>
+      <div class="card">
+        <div style="font-size:26px;font-weight:700;color:#1a1a2e">184,920</div>
+        <div style="font-size:13px;color:#888;margin-top:2px">Active ambassadors worldwide</div>
+        <div class="progress-bar"><div class="progress-fill" style="width:73%"></div></div>
+        <div style="font-size:12px;color:#aaa">73% toward goal of 250,000</div>
+      </div>
+
+      <div class="section-label">Top countries</div>
+      <div class="card">
+        <div class="country-row"><span>🇮🇱 Israel</span><span style="color:#888;font-size:12px">61,200</span></div>
+        <div class="country-row"><span>🇺🇸 United States</span><span style="color:#888;font-size:12px">44,810</span></div>
+        <div class="country-row"><span>🇬🇧 United Kingdom</span><span style="color:#888;font-size:12px">18,340</span></div>
+        <div class="country-row"><span>🇫🇷 France</span><span style="color:#888;font-size:12px">12,090</span></div>
+        <div class="country-row"><span>🇩🇪 Germany</span><span style="color:#888;font-size:12px">9,870</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ⬇️ שימי את ה-API KEY שלך כאן
+  const GEMINI_API_KEY = 'YOUR_GEMINI_API_KEY_HERE';
+
+  let uploadedBase64 = null;
+  let uploadedMimeType = null;
+
+  window.onload = function() {
+    if (GEMINI_API_KEY === 'YOUR_GEMINI_API_KEY_HERE') {
+      document.getElementById('api-warning').style.display = 'block';
+    }
+  };
+
+  function switchTab(tab) {
+    ['analyze','alerts','impact'].forEach((t, i) => {
+      document.getElementById('tab-' + t).style.display = t === tab ? 'block' : 'none';
+      document.querySelectorAll('.nav-tab')[i].classList.toggle('active', t === tab);
+    });
+  }
+
+  function handleImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    uploadedMimeType = file.type;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      uploadedBase64 = ev.target.result.split(',')[1];
+      document.getElementById('preview-img').src = ev.target.result;
+      document.getElementById('img-preview').style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeImage() {
+    uploadedBase64 = null;
+    uploadedMimeType = null;
+    document.getElementById('img-preview').style.display = 'none';
+    document.getElementById('img-upload').value = '';
+  }
+
+  async function analyze() {
+    const text = document.getElementById('post-input').value.trim();
+    if (!text && !uploadedBase64) { showToast('Please paste text or upload a screenshot'); return; }
+    if (GEMINI_API_KEY === 'YOUR_GEMINI_API_KEY_HERE') { showToast('Please add your API key first!'); return; }
+
+    const btn = document.getElementById('analyze-btn');
+    btn.disabled = true;
+    document.getElementById('loading').classList.add('visible');
+    document.getElementById('result-card').classList.remove('visible');
+
+    try {
+      const parts = [];
+
+      if (uploadedBase64) {
+        parts.push({ inlineData: { mimeType: uploadedMimeType, data: uploadedBase64 } });
+      }
+
+      parts.push({ text: `You are an expert fact-checker specializing in Israel-related misinformation.
+Analyze the following content and respond ONLY with a JSON object, no markdown:
+{"verdict":"FAKE","confidence":"High","analysis":"2-3 sentences on what is false or missing context","response":"calm factual 2-sentence reply the user can post on social media"}
+verdict = FAKE | MISLEADING | TRUE
+confidence = High | Medium | Low
+Content: ${text || '[See image]'}` });
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts }] })
+        }
+      );
+
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+
+      const raw = data.candidates[0].content.parts[0].text;
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) throw new Error('Could not parse response');
+      const parsed = JSON.parse(match[0]);
+
+      const icons = { FAKE: '❌', MISLEADING: '⚠️', TRUE: '✅' };
+      document.getElementById('verdict-icon').textContent = icons[parsed.verdict] || '🔍';
+      const badge = document.getElementById('verdict-badge');
+      badge.textContent = parsed.verdict;
+      badge.className = 'verdict-badge verdict-' + parsed.verdict;
+      document.getElementById('confidence-text').textContent = (parsed.confidence || '') + ' confidence';
+      document.getElementById('result-analysis').textContent = parsed.analysis || '';
+      document.getElementById('result-response').textContent = parsed.response || '';
+      document.getElementById('result-card').classList.add('visible');
+
+    } catch(e) {
+      showToast('Error: ' + e.message);
+    }
+
+    document.getElementById('loading').classList.remove('visible');
+    btn.disabled = false;
+  }
+
+  function copyResponse() {
+    const text = document.getElementById('result-response').textContent;
+    if (text) { navigator.clipboard.writeText(text).catch(()=>{}); showToast('Copied!'); }
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
